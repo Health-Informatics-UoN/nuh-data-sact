@@ -5,6 +5,9 @@ name: Create Gateway dataset
 
 on:
   workflow_dispatch:
+  push: # TEMPORARY: remove after the dataset is created
+    branches: [feat/implement-hdr-publish]
+    paths: [.github/workflows/gateway-create.yml]
 
 jobs:
   gateway:
