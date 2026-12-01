@@ -52,12 +52,25 @@ uv run mkdocs serve
 
 Everything in `gateway/metadata.yaml` is public once published, including as a draft.
 
+### Publishing
+
+The [HDR UK Gateway workflow](https://github.com/Health-Informatics-UoN/workflows/blob/main/docs/workflows/gateway.md) does the publishing:
+
+- On every PR, `check.gateway.yml` builds the metadata and validates it with HDR UK's TRASER service.
+- After each release, `release.yml` publishes the metadata as a new version of the Gateway dataset, with the status in `gateway/gateway.yaml`. The job waits for approval in the `gateway` environment.
+- `gateway-create.yml` creates the dataset on the Gateway. Run it once from the Actions tab, then add the `dataset_id` and `pid` from the job log to `gateway/gateway.yaml` and commit. Releases fail to publish until `dataset_id` is set.
+
+Setup, once: a `gateway` environment (Settings → Environments) with required reviewers, and the Gateway Private App's credentials as the environment secrets `GATEWAY_APP_ID` and `GATEWAY_CLIENT_ID`. Create the environment before the first release: GitHub creates a missing environment without protection.
+
+To make the dataset public, or take it back to draft, change `status` in `gateway/gateway.yaml` in a PR. The next release applies it. The Gateway does not allow edits to the dataset in its web UI.
+
 ---
 
 ## CI
 
-One required check runs on every PR:
+Two checks run on every PR:
 
-| Check       | Command                                  | Fails on                     |
-| ----------- | ---------------------------------------- | ---------------------------- |
-| Schema lint | `linkml lint --ignore-warnings schemas/` | Schema errors (not warnings) |
+| Check         | Command                                  | Fails on                               |
+| ------------- | ---------------------------------------- | -------------------------------------- |
+| Schema lint   | `linkml lint --ignore-warnings schemas/` | Schema errors (not warnings)           |
+| Gateway check | HDR UK Gateway workflow, `validate`      | Metadata that TRASER rejects, or TODOs |
